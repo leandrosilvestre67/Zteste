@@ -46,11 +46,11 @@ export function EquipmentList({ initialEquipment, locations }: EquipmentListProp
     setIsDialogOpen(true);
   };
   
-  const handleSave = (item: Equipment) => {
+  const handleSave = (itemData: Omit<Equipment, 'id'>) => {
     if (selectedEquipment) {
-        setEquipment(equipment.map(e => e.id === item.id ? item : e));
+        setEquipment(equipment.map(e => e.id === selectedEquipment.id ? { ...selectedEquipment, ...itemData } : e));
     } else {
-        setEquipment([...equipment, { ...item, id: `eq-${Date.now()}` }]);
+        setEquipment([...equipment, { ...itemData, id: `eq-${Date.now()}` }]);
     }
   };
 

@@ -34,7 +34,7 @@ type EquipmentDialogProps = {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   equipment: Equipment | null;
-  onSave: (equipmentData: Equipment) => void;
+  onSave: (equipmentData: Omit<Equipment, 'id'>) => void;
   locations: Location[];
 };
 
@@ -56,10 +56,7 @@ export function EquipmentDialog({ isOpen, setIsOpen, equipment, onSave, location
   }, [equipment, form, isOpen]);
 
   const onSubmit: SubmitHandler<EquipmentFormData> = (data) => {
-    onSave({
-      id: equipment?.id ?? '', // ID is handled by parent
-      ...data,
-    });
+    onSave(data);
     setIsOpen(false);
   };
   return (

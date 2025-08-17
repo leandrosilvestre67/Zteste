@@ -25,11 +25,11 @@ export function LocationsView({ initialLocations }: { initialLocations: Location
     setIsDialogOpen(true);
   };
   
-  const handleSave = (location: Location) => {
+  const handleSave = (locationData: Omit<Location, 'id'>) => {
      if(selectedLocation) {
-        setLocations(locations.map(l => l.id === location.id ? location : l));
+        setLocations(locations.map(l => l.id === selectedLocation.id ? { ...selectedLocation, ...locationData } : l));
      } else {
-        setLocations([...locations, { ...location, id: `loc-${Date.now()}` }]);
+        setLocations([...locations, { ...locationData, id: `loc-${Date.now()}` }]);
      }
   };
 
