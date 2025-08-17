@@ -25,6 +25,7 @@ import { z } from 'zod';
 import { useEffect, useState } from 'react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
 import Image from 'next/image';
+import { ScrollArea } from '../ui/scroll-area';
 
 const callSchema = z.object({
   locationId: z.string({ required_error: 'Por favor, selecione um local.' }),
@@ -94,23 +95,86 @@ export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment,
   };
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Novo Chamado</DialogTitle>
         </DialogHeader>
-        <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <ScrollArea className="pr-6 -mr-6">
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="locationId"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Local</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl><SelectTrigger><SelectValue placeholder="Selecione um local" /></SelectTrigger></FormControl>
+                                        <SelectContent>
+                                            {locations.map((loc) => (<SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="equipmentId"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Equipamento</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value || ''} disabled={!watchedLocationId}>
+                                        <FormControl><SelectTrigger><SelectValue placeholder="Selecione um equipamento" /></SelectTrigger></FormControl>
+                                        <SelectContent>
+                                            {availableEquipment.map((eq) => (<SelectItem key={eq.id} value={eq.id}>{eq.name}</SelectItem>))}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
                     <FormField
                         control={form.control}
-                        name="locationId"
+                        name="problemDescription"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Local</FormLabel>
+                                <FormLabel>Descrição do Problema</FormLabel>
+                                <FormControl><Textarea placeholder="Descreva o problema em detalhes..." {...field} rows={5} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="priority"
+                        render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                <FormLabel>Prioridade</FormLabel>
+                                <FormControl>
+                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-wrap gap-x-4 gap-y-2">
+                                        <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Baixa" /></FormControl><FormLabel className="font-normal">Baixa</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Média" /></FormControl><FormLabel className="font-normal">Média</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Alta" /></FormControl><FormLabel className="font-normal">Alta</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Urgente" /></FormControl><FormLabel className="font-normal">Urgente</FormLabel></FormItem>
+                                    </RadioGroup>
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="responsibleId"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Responsável (Opcional)</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Selecione um local" /></SelectTrigger></FormControl>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Atribuir a um técnico" /></SelectTrigger></FormControl>
                                     <SelectContent>
-                                        {locations.map((loc) => (<SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>))}
+                                        {users.map((user) => (<SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>))}
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -119,102 +183,41 @@ export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment,
                     />
                      <FormField
                         control={form.control}
-                        name="equipmentId"
+                        name="media"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Equipamento</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value || ''} disabled={!watchedLocationId}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Selecione um equipamento" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {availableEquipment.map((eq) => (<SelectItem key={eq.id} value={eq.id}>{eq.name}</SelectItem>))}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </div>
-                <FormField
-                    control={form.control}
-                    name="problemDescription"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Descrição do Problema</FormLabel>
-                            <FormControl><Textarea placeholder="Descreva o problema em detalhes..." {...field} rows={5} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="priority"
-                    render={({ field }) => (
-                        <FormItem className="space-y-3">
-                            <FormLabel>Prioridade</FormLabel>
+                            <FormLabel>Foto (Opcional)</FormLabel>
+                            {preview && (
+                                 <Image
+                                    src={preview}
+                                    alt="Pré-visualização da imagem"
+                                    width={400}
+                                    height={200}
+                                    className="object-cover rounded-md aspect-[2/1] w-full"
+                                  />
+                            )}
                             <FormControl>
-                                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4">
-                                    <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Baixa" /></FormControl><FormLabel className="font-normal">Baixa</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Média" /></FormControl><FormLabel className="font-normal">Média</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Alta" /></FormControl><FormLabel className="font-normal">Alta</FormLabel></FormItem>
-                                    <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Urgente" /></FormControl><FormLabel className="font-normal">Urgente</FormLabel></FormItem>
-                                </RadioGroup>
+                                <Input 
+                                    type="file" 
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                        field.onChange(e.target.files?.[0]);
+                                        handleImageChange(e);
+                                    }}
+                                />
                             </FormControl>
                             <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="responsibleId"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Responsável (Opcional)</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl><SelectTrigger><SelectValue placeholder="Atribuir a um técnico" /></SelectTrigger></FormControl>
-                                <SelectContent>
-                                    {users.map((user) => (<SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="media"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Foto (Opcional)</FormLabel>
-                        {preview && (
-                             <Image
-                                src={preview}
-                                alt="Pré-visualização da imagem"
-                                width={400}
-                                height={200}
-                                className="object-cover rounded-md aspect-[2/1] w-full"
-                              />
+                            </FormItem>
                         )}
-                        <FormControl>
-                            <Input 
-                                type="file" 
-                                accept="image/*"
-                                onChange={(e) => {
-                                    field.onChange(e.target.files?.[0]);
-                                    handleImageChange(e);
-                                }}
-                            />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
+                        />
 
-                <DialogFooter>
-                    <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>
-                    <Button type="submit">Abrir Chamado</Button>
-                </DialogFooter>
-            </form>
-        </Form>
+                    <DialogFooter className="pt-4">
+                        <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>
+                        <Button type="submit">Abrir Chamado</Button>
+                    </DialogFooter>
+                </form>
+            </Form>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );
