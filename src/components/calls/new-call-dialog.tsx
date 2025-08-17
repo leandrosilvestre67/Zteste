@@ -24,6 +24,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useEffect, useState } from 'react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
+import Image from 'next/image';
 
 const callSchema = z.object({
   locationId: z.string({ required_error: 'Por favor, selecione um local.' }),
@@ -31,6 +32,7 @@ const callSchema = z.object({
   problemDescription: z.string().min(10, { message: 'A descrição deve ter pelo menos 10 caracteres.' }),
   priority: z.enum(['Baixa', 'Média', 'Alta', 'Urgente'], { required_error: 'Selecione a prioridade.' }),
   responsibleId: z.string().optional(),
+  media: z.any().optional(),
 });
 
 type CallFormData = z.infer<typeof callSchema>;
@@ -38,7 +40,7 @@ type CallFormData = z.infer<typeof callSchema>;
 type NewCallDialogProps = {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
-  onSave: (callData: Omit<Call, 'id' | 'status' | 'mediaUrls' | 'createdAt' | 'updatedAt'> & { locationId: string }) => void;
+  onSave: (callData: Omit<Call, 'id' | 'status' | 'createdAt' | 'updatedAt'> & { locationId: string }) => void;
   locations: Location[];
   equipment: Equipment[];
   users: User[];
@@ -46,6 +48,7 @@ type NewCallDialogProps = {
 
 export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment, users }: NewCallDialogProps) {
   const [availableEquipment, setAvailableEquipment] = useState<Equipment[]>([]);
+  const [preview, setPreview] = useState<string | null>(null);
   const form = useForm<CallFormData>({
     resolver: zodResolver(callSchema),
   });
@@ -62,11 +65,31 @@ export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment,
   }, [watchedLocationId, equipment, form]);
   
   useEffect(() => {
-    if(!isOpen) form.reset();
+    if(!isOpen) {
+        form.reset();
+        setPreview(null);
+    }
   }, [isOpen, form])
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+        setPreview(null);
+    }
+  };
+
   const onSubmit: SubmitHandler<CallFormData> = (data) => {
-    onSave(data);
+    const callDataToSave = {
+        ...data,
+        mediaUrls: preview ? [preview] : [],
+    }
+    onSave(callDataToSave);
     setIsOpen(false);
   };
   return (
@@ -156,10 +179,35 @@ export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment,
                         </FormItem>
                     )}
                 />
-                 <FormItem>
-                    <FormLabel>Fotos/Vídeos</FormLabel>
-                    <FormControl><Input type="file" multiple /></FormControl>
-                 </FormItem>
+                 <FormField
+                    control={form.control}
+                    name="media"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Foto (Opcional)</FormLabel>
+                        {preview && (
+                             <Image
+                                src={preview}
+                                alt="Pré-visualização da imagem"
+                                width={400}
+                                height={200}
+                                className="object-cover rounded-md aspect-[2/1] w-full"
+                              />
+                        )}
+                        <FormControl>
+                            <Input 
+                                type="file" 
+                                accept="image/*"
+                                onChange={(e) => {
+                                    field.onChange(e.target.files?.[0]);
+                                    handleImageChange(e);
+                                }}
+                            />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
 
                 <DialogFooter>
                     <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>

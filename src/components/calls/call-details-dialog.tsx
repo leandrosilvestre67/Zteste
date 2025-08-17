@@ -13,6 +13,7 @@ import type { Call, Equipment, Location, User } from '@/lib/types';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Badge } from '../ui/badge';
+import Image from 'next/image';
 
 type CallDetailsDialogProps = {
   isOpen: boolean;
@@ -47,7 +48,19 @@ export function CallDetailsDialog({ isOpen, setIsOpen, call, equipment, location
         <DialogHeader>
           <DialogTitle>Detalhes do Chamado #{call.id.slice(-6)}</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
+        <div className="grid gap-6 py-4">
+            {call.mediaUrls && call.mediaUrls[0] && (
+                <div>
+                    <h3 className="font-semibold text-muted-foreground mb-2">Imagem do Problema</h3>
+                    <Image 
+                        src={call.mediaUrls[0]}
+                        alt="Imagem do problema"
+                        width={800}
+                        height={450}
+                        className="object-cover rounded-md aspect-video w-full"
+                    />
+                </div>
+            )}
             <div className="grid grid-cols-2 gap-4">
                 <div>
                     <h3 className="font-semibold text-muted-foreground">Equipamento</h3>

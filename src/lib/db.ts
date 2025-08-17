@@ -111,13 +111,12 @@ export function getCalls(): Call[] {
     return initializeData<Call>('calls', initialCalls);
 }
 
-export function saveCall(callData: Omit<Call, 'id' | 'status' | 'mediaUrls' | 'createdAt' | 'updatedAt'> & { locationId: string }): Call {
+export function saveCall(callData: Omit<Call, 'id' | 'status' | 'createdAt' | 'updatedAt'> & { locationId: string }): Call {
     const calls = getCalls();
     const newCall: Call = {
         ...callData,
         id: `call-${Date.now()}`,
         status: 'Aberto',
-        mediaUrls: [],
         createdAt: new Date(),
         updatedAt: new Date(),
     };

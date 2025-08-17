@@ -80,7 +80,7 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
     });
   }, [calls, filters, sort]);
 
-  const handleSave = (callData: Omit<Call, 'id' | 'status' | 'mediaUrls' | 'createdAt' | 'updatedAt'> & { locationId: string }) => {
+  const handleSave = (callData: Omit<Call, 'id' | 'status' | 'createdAt' | 'updatedAt'> & { locationId: string }) => {
     const newCall = saveCall(callData);
     setCalls(prev => [newCall, ...prev]);
   };
