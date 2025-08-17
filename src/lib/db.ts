@@ -65,6 +65,18 @@ export function saveLocation(location: Omit<Location, 'id'>, id?: string): Locat
     return newLocation;
 }
 
+export function deleteLocation(id: string): void {
+    const locations = getLocations();
+    const newLocations = locations.filter(l => l.id !== id);
+    saveData('locations', newLocations);
+    
+    // Also delete equipment associated with this location
+    const equipment = getEquipment();
+    const newEquipment = equipment.filter(e => e.locationId !== id);
+    saveData('equipment', newEquipment);
+}
+
+
 // Equipment
 export function getEquipment(): Equipment[] {
     return initializeData<Equipment>('equipment', initialEquipment);
@@ -86,6 +98,13 @@ export function saveEquipment(item: Omit<Equipment, 'id'>, id?: string): Equipme
     saveData('equipment', newEquipments);
     return newEquipment;
 }
+
+export function deleteEquipment(id: string): void {
+    const equipment = getEquipment();
+    const newEquipment = equipment.filter(e => e.id !== id);
+    saveData('equipment', newEquipment);
+}
+
 
 // Calls
 export function getCalls(): Call[] {

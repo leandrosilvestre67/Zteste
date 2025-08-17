@@ -21,7 +21,8 @@ import {
   } from '@/components/ui/dropdown-menu';
 import { Card, CardContent } from '../ui/card';
 import { EquipmentDialog } from './equipment-dialog';
-import { saveEquipment } from '@/lib/db';
+import { deleteEquipment, saveEquipment } from '@/lib/db';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
 
 type EquipmentListProps = {
   initialEquipment: Equipment[];
@@ -31,6 +32,7 @@ type EquipmentListProps = {
 export function EquipmentList({ initialEquipment, locations }: EquipmentListProps) {
   const [equipment, setEquipment] = useState(initialEquipment);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(null);
 
   const getLocationName = (locationId: string) => {
@@ -45,6 +47,20 @@ export function EquipmentList({ initialEquipment, locations }: EquipmentListProp
   const handleEdit = (item: Equipment) => {
     setSelectedEquipment(item);
     setIsDialogOpen(true);
+  };
+
+  const handleDeleteRequest = (item: Equipment) => {
+    setSelectedEquipment(item);
+    setIsDeleteDialogOpen(true);
+  }
+
+  const handleDeleteConfirm = () => {
+    if (selectedEquipment) {
+        deleteEquipment(selectedEquipment.id);
+        setEquipment(equipment.filter(e => e.id !== selectedEquipment.id));
+    }
+    setIsDeleteDialogOpen(false);
+    setSelectedEquipment(null);
   };
   
   const handleSave = (itemData: Omit<Equipment, 'id'>) => {
@@ -88,7 +104,7 @@ export function EquipmentList({ initialEquipment, locations }: EquipmentListProp
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleEdit(item)}>Editar</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive">Excluir</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteRequest(item)}>Excluir</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </TableCell>
@@ -105,6 +121,20 @@ export function EquipmentList({ initialEquipment, locations }: EquipmentListProp
         onSave={handleSave}
         locations={locations}
       />
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Essa ação não pode ser desfeita. Isso excluirá permanentemente o equipamento.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setSelectedEquipment(null)}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteConfirm}>Excluir</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

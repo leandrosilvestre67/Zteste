@@ -9,11 +9,13 @@ import type { Location } from '@/lib/types';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { LocationDialog } from './location-dialog';
-import { saveLocation } from '@/lib/db';
+import { deleteLocation, saveLocation } from '@/lib/db';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
 
 export function LocationsView({ initialLocations }: { initialLocations: Location[] }) {
   const [locations, setLocations] = useState<Location[]>(initialLocations);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
 
   const handleNewLocation = () => {
@@ -24,6 +26,20 @@ export function LocationsView({ initialLocations }: { initialLocations: Location
   const handleEditLocation = (location: Location) => {
     setSelectedLocation(location);
     setIsDialogOpen(true);
+  };
+
+  const handleDeleteRequest = (location: Location) => {
+    setSelectedLocation(location);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (selectedLocation) {
+        deleteLocation(selectedLocation.id);
+        setLocations(locations.filter(l => l.id !== selectedLocation.id));
+    }
+    setIsDeleteDialogOpen(false);
+    setSelectedLocation(null);
   };
   
   const handleSave = (locationData: Omit<Location, 'id'>) => {
@@ -68,7 +84,7 @@ export function LocationsView({ initialLocations }: { initialLocations: Location
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => handleEditLocation(location)}>Editar</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">Excluir</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteRequest(location)}>Excluir</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </CardFooter>
@@ -81,6 +97,20 @@ export function LocationsView({ initialLocations }: { initialLocations: Location
         location={selectedLocation}
         onSave={handleSave}
        />
+       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Essa ação não pode ser desfeita. Isso excluirá permanentemente o local e todos os equipamentos associados a ele.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setSelectedLocation(null)}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteConfirm}>Excluir</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
