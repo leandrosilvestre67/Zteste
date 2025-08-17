@@ -9,6 +9,7 @@ import type { Location } from '@/lib/types';
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { LocationDialog } from './location-dialog';
+import { saveLocation } from '@/lib/db';
 
 export function LocationsView({ initialLocations }: { initialLocations: Location[] }) {
   const [locations, setLocations] = useState<Location[]>(initialLocations);
@@ -26,10 +27,11 @@ export function LocationsView({ initialLocations }: { initialLocations: Location
   };
   
   const handleSave = (locationData: Omit<Location, 'id'>) => {
+     const savedLocation = saveLocation(locationData, selectedLocation?.id);
      if(selectedLocation) {
-        setLocations(locations.map(l => l.id === selectedLocation.id ? { ...selectedLocation, ...locationData } : l));
+        setLocations(locations.map(l => l.id === selectedLocation.id ? savedLocation : l));
      } else {
-        setLocations([...locations, { ...locationData, id: `loc-${Date.now()}` }]);
+        setLocations([...locations, savedLocation]);
      }
   };
 

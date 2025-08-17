@@ -1,10 +1,10 @@
-import { equipment, locations } from '@/lib/data';
+'use client';
+import { getEquipment, getLocations } from '@/lib/db';
 import { EquipmentList } from '@/components/equipment/equipment-list';
 
 export default function EquipamentosPage() {
-  // In a real app, you'd fetch this from a database
-  const allEquipment = equipment;
-  const allLocations = locations;
+  const allEquipment = getEquipment();
+  const allLocations = getLocations();
 
   return <EquipmentList initialEquipment={allEquipment} locations={allLocations} />;
 }

@@ -66,13 +66,7 @@ export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment,
   }, [isOpen, form])
 
   const onSubmit: SubmitHandler<CallFormData> = (data) => {
-    onSave({
-      ...data,
-      status: 'Aberto',
-      mediaUrls: [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+    onSave(data);
     setIsOpen(false);
   };
   return (
@@ -106,7 +100,7 @@ export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment,
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Equipamento</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value} disabled={!watchedLocationId}>
+                                <Select onValueChange={field.onChange} value={field.value || ''} disabled={!watchedLocationId}>
                                     <FormControl><SelectTrigger><SelectValue placeholder="Selecione um equipamento" /></SelectTrigger></FormControl>
                                     <SelectContent>
                                         {availableEquipment.map((eq) => (<SelectItem key={eq.id} value={eq.id}>{eq.name}</SelectItem>))}

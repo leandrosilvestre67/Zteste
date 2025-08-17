@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { NewCallDialog } from './new-call-dialog';
+import { saveCall } from '@/lib/db';
 
 type CallsViewProps = {
   initialCalls: Call[];
@@ -61,9 +62,14 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
             return priorityOrder[b.priority] - priorityOrder[a.priority];
         }
         // default sort by date
-        return b.createdAt.getTime() - a.createdAt.getTime();
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
   }, [calls, filters, sort]);
+
+  const handleSave = (callData: Omit<Call, 'id' | 'status' | 'mediaUrls' | 'createdAt' | 'updatedAt'> & { locationId: string }) => {
+    const newCall = saveCall(callData);
+    setCalls(prev => [newCall, ...prev]);
+  };
 
   return (
     <>
@@ -133,8 +139,8 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
                     <TableCell className="font-medium">{getEquipmentInfo(call.equipmentId)?.name}</TableCell>
                     <TableCell><Badge variant={priorityVariant[call.priority]}>{call.priority}</Badge></TableCell>
                     <TableCell><Badge variant={statusVariant[call.status]}>{call.status}</Badge></TableCell>
-                    <TableCell>{format(call.createdAt, 'dd/MM/yyyy')}</TableCell>
-                    <TableCell>{formatDistanceToNowStrict(call.createdAt, { locale: ptBR, addSuffix: false })}</TableCell>
+                    <TableCell>{format(new Date(call.createdAt), 'dd/MM/yyyy')}</TableCell>
+                    <TableCell>{formatDistanceToNowStrict(new Date(call.createdAt), { locale: ptBR, addSuffix: false })}</TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -159,7 +165,7 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
         locations={locations}
         equipment={equipment}
         users={users}
-        onSave={(newCall) => setCalls(prev => [{...newCall, id: `call-${Date.now()}`}, ...prev])}
+        onSave={handleSave}
       />
     </>
   );

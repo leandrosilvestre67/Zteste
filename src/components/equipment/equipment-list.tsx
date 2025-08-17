@@ -21,6 +21,7 @@ import {
   } from '@/components/ui/dropdown-menu';
 import { Card, CardContent } from '../ui/card';
 import { EquipmentDialog } from './equipment-dialog';
+import { saveEquipment } from '@/lib/db';
 
 type EquipmentListProps = {
   initialEquipment: Equipment[];
@@ -47,10 +48,11 @@ export function EquipmentList({ initialEquipment, locations }: EquipmentListProp
   };
   
   const handleSave = (itemData: Omit<Equipment, 'id'>) => {
+    const savedEquipment = saveEquipment(itemData, selectedEquipment?.id);
     if (selectedEquipment) {
-        setEquipment(equipment.map(e => e.id === selectedEquipment.id ? { ...selectedEquipment, ...itemData } : e));
+        setEquipment(equipment.map(e => e.id === selectedEquipment.id ? savedEquipment : e));
     } else {
-        setEquipment([...equipment, { ...itemData, id: `eq-${Date.now()}` }]);
+        setEquipment([...equipment, savedEquipment]);
     }
   };
 
