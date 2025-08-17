@@ -15,6 +15,7 @@ import { ptBR } from 'date-fns/locale';
 import { NewCallDialog } from './new-call-dialog';
 import { CallDetailsDialog } from './call-details-dialog';
 import { saveCall } from '@/lib/db';
+import { CallHistoryDialog } from './call-history-dialog';
 
 type CallsViewProps = {
   initialCalls: Call[];
@@ -42,7 +43,10 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
   const [calls, setCalls] = useState(initialCalls);
   const [isNewCallDialogOpen, setIsNewCallDialogOpen] = useState(false);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
+  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
   const [selectedCall, setSelectedCall] = useState<Call | null>(null);
+  const [selectedEquipmentForHistory, setSelectedEquipmentForHistory] = useState<Equipment | null>(null);
+
   const [filters, setFilters] = useState<{ status?: CallStatus, priority?: CallPriority }>({});
   const [sort, setSort] = useState<'date' | 'priority'>('date');
 
@@ -80,7 +84,7 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
     });
   }, [calls, filters, sort]);
 
-  const handleSave = (callData: Omit<Call, 'id' | 'status' | 'createdAt' | 'updatedAt'> & { locationId: string }) => {
+  const handleSave = (callData: Omit<Call, 'id' | 'status' | 'createdAt' | 'updatedAt' | 'mediaUrls'> & { locationId: string, mediaUrls: string[] }) => {
     const newCall = saveCall(callData);
     setCalls(prev => [newCall, ...prev]);
   };
@@ -89,6 +93,19 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
     setSelectedCall(call);
     setIsDetailsDialogOpen(true);
   }
+
+  const handleViewHistory = (call: Call) => {
+    const equipment = getEquipmentInfo(call.equipmentId);
+    if(equipment) {
+        setSelectedEquipmentForHistory(equipment);
+        setIsHistoryDialogOpen(true);
+    }
+  }
+
+  const equipmentCallHistory = useMemo(() => {
+    if (!selectedEquipmentForHistory) return [];
+    return calls.filter(c => c.equipmentId === selectedEquipmentForHistory.id).sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [calls, selectedEquipmentForHistory]);
 
   return (
     <>
@@ -167,6 +184,7 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleViewDetails(call)}>Ver Detalhes</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleViewHistory(call)}>Ver Histórico</DropdownMenuItem>
                           <DropdownMenuItem>Editar</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -193,6 +211,13 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
         equipment={selectedCall ? getEquipmentInfo(selectedCall.equipmentId) : undefined}
         location={selectedCall ? getLocationInfo(selectedCall.equipmentId) : undefined}
         user={selectedCall ? getUserInfo(selectedCall.responsibleId) : undefined}
+       />
+       <CallHistoryDialog
+        isOpen={isHistoryDialogOpen}
+        setIsOpen={setIsHistoryDialogOpen}
+        equipment={selectedEquipmentForHistory}
+        calls={equipmentCallHistory}
+        users={users}
        />
     </>
   );
