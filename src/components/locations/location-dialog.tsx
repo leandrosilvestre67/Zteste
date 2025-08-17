@@ -19,7 +19,7 @@ import Image from 'next/image';
 
 const locationSchema = z.object({
   name: z.string().min(3, { message: 'O nome do local deve ter pelo menos 3 caracteres.' }),
-  // a imagem é opcional na edição se já existir uma
+  // a imagem é opcional na edição
   image: z.any().optional(),
 });
 
@@ -69,11 +69,18 @@ export function LocationDialog({ isOpen, setIsOpen, location, onSave }: Location
   };
   
   const onSubmit: SubmitHandler<LocationFormData> = (data) => {
+    // Se não há preview (seja de uma imagem nova ou antiga), não podemos salvar.
+    // Isso só deve acontecer na criação de um novo local sem imagem.
     if (!preview) {
         form.setError('image', { type: 'manual', message: 'Por favor, envie uma imagem.' });
         return;
     }
-    onSave({ name: data.name, imageUrl: preview });
+
+    // Se a imagem não foi alterada, usamos a URL antiga.
+    // Se foi alterada, `preview` conterá a nova data URL.
+    const imageUrl = preview;
+    
+    onSave({ name: data.name, imageUrl: imageUrl });
     setIsOpen(false);
   };
   
@@ -118,7 +125,7 @@ export function LocationDialog({ isOpen, setIsOpen, location, onSave }: Location
                                 type="file" 
                                 accept="image/*"
                                 onChange={(e) => {
-                                    field.onChange(e.target.files);
+                                    field.onChange(e.target.files?.[0]);
                                     handleImageChange(e);
                                 }}
                             />
