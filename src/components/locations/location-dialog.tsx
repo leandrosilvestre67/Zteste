@@ -9,17 +9,18 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import type { Location } from '@/lib/types';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
+import Image from 'next/image';
 
 const locationSchema = z.object({
   name: z.string().min(3, { message: 'O nome do local deve ter pelo menos 3 caracteres.' }),
-  imageUrl: z.string().url({ message: 'Por favor, insira uma URL de imagem válida.' }),
+  // a imagem é opcional na edição se já existir uma
+  image: z.any().optional(),
 });
 
 type LocationFormData = z.infer<typeof locationSchema>;
@@ -32,6 +33,7 @@ type LocationDialogProps = {
 };
 
 export function LocationDialog({ isOpen, setIsOpen, location, onSave }: LocationDialogProps) {
+  const [preview, setPreview] = useState<string | null>(null);
   const form = useForm<LocationFormData>({
     resolver: zodResolver(locationSchema),
   });
@@ -41,19 +43,37 @@ export function LocationDialog({ isOpen, setIsOpen, location, onSave }: Location
         if (location) {
         form.reset({
             name: location.name,
-            imageUrl: location.imageUrl,
         });
+        setPreview(location.imageUrl);
         } else {
         form.reset({
             name: '',
-            imageUrl: 'https://placehold.co/600x400.png',
+            image: undefined,
         });
+        setPreview(null);
         }
     }
   }, [location, form, isOpen]);
 
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setPreview(location?.imageUrl ?? null);
+    }
+  };
+  
   const onSubmit: SubmitHandler<LocationFormData> = (data) => {
-    onSave(data);
+    if (!preview) {
+        form.setError('image', { type: 'manual', message: 'Por favor, envie uma imagem.' });
+        return;
+    }
+    onSave({ name: data.name, imageUrl: preview });
     setIsOpen(false);
   };
   
@@ -80,12 +100,28 @@ export function LocationDialog({ isOpen, setIsOpen, location, onSave }: Location
                     />
                 <FormField
                     control={form.control}
-                    name="imageUrl"
+                    name="image"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>URL da Imagem</FormLabel>
+                        <FormLabel>Imagem</FormLabel>
+                        {preview && (
+                             <Image
+                                src={preview}
+                                alt="Pré-visualização da imagem"
+                                width={400}
+                                height={200}
+                                className="object-cover rounded-md aspect-[2/1] w-full"
+                              />
+                        )}
                         <FormControl>
-                            <Input placeholder="https://..." {...field} />
+                            <Input 
+                                type="file" 
+                                accept="image/*"
+                                onChange={(e) => {
+                                    field.onChange(e.target.files);
+                                    handleImageChange(e);
+                                }}
+                            />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
