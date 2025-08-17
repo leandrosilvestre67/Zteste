@@ -41,17 +41,15 @@ type EquipmentDialogProps = {
 export function EquipmentDialog({ isOpen, setIsOpen, equipment, onSave, locations }: EquipmentDialogProps) {
     const form = useForm<EquipmentFormData>({
         resolver: zodResolver(equipmentSchema),
-        defaultValues: {
-            name: '',
-            locationId: undefined,
-        },
       });
 
   useEffect(() => {
-    if (equipment) {
-      form.reset(equipment);
-    } else {
-        form.reset({ name: '', locationId: undefined });
+    if (isOpen) {
+        if (equipment) {
+            form.reset(equipment);
+        } else {
+            form.reset({ name: '', locationId: '' });
+        }
     }
   }, [equipment, form, isOpen]);
 
@@ -86,7 +84,7 @@ export function EquipmentDialog({ isOpen, setIsOpen, equipment, onSave, location
                 render={({ field }) => (
                     <FormItem>
                         <FormLabel>Local</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                             <FormControl>
                             <SelectTrigger>
                                 <SelectValue placeholder="Selecione um local" />

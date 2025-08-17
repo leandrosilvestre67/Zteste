@@ -34,23 +34,21 @@ type LocationDialogProps = {
 export function LocationDialog({ isOpen, setIsOpen, location, onSave }: LocationDialogProps) {
   const form = useForm<LocationFormData>({
     resolver: zodResolver(locationSchema),
-    defaultValues: {
-      name: '',
-      imageUrl: '',
-    },
   });
   
   useEffect(() => {
-    if (location) {
-      form.reset({
-        name: location.name,
-        imageUrl: location.imageUrl,
-      });
-    } else {
-      form.reset({
-        name: '',
-        imageUrl: 'https://placehold.co/600x400.png',
-      });
+    if (isOpen) {
+        if (location) {
+        form.reset({
+            name: location.name,
+            imageUrl: location.imageUrl,
+        });
+        } else {
+        form.reset({
+            name: '',
+            imageUrl: 'https://placehold.co/600x400.png',
+        });
+        }
     }
   }, [location, form, isOpen]);
 
