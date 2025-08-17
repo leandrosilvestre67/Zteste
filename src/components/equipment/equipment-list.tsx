@@ -1,0 +1,108 @@
+'use client';
+
+import { useState } from 'react';
+import type { Equipment, Location } from '@/lib/types';
+import { PageHeader } from '../page-header';
+import { Button } from '../ui/button';
+import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+  } from '@/components/ui/dropdown-menu';
+import { Card, CardContent } from '../ui/card';
+import { EquipmentDialog } from './equipment-dialog';
+
+type EquipmentListProps = {
+  initialEquipment: Equipment[];
+  locations: Location[];
+};
+
+export function EquipmentList({ initialEquipment, locations }: EquipmentListProps) {
+  const [equipment, setEquipment] = useState(initialEquipment);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(null);
+
+  const getLocationName = (locationId: string) => {
+    return locations.find((l) => l.id === locationId)?.name ?? 'N/A';
+  };
+
+  const handleNew = () => {
+    setSelectedEquipment(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleEdit = (item: Equipment) => {
+    setSelectedEquipment(item);
+    setIsDialogOpen(true);
+  };
+  
+  const handleSave = (item: Equipment) => {
+    if (selectedEquipment) {
+        setEquipment(equipment.map(e => e.id === item.id ? item : e));
+    } else {
+        setEquipment([...equipment, { ...item, id: `eq-${Date.now()}` }]);
+    }
+  };
+
+  return (
+    <>
+      <PageHeader title="Equipamentos">
+        <Button onClick={handleNew}>
+          <PlusCircle />
+          Novo Equipamento
+        </Button>
+      </PageHeader>
+      <Card>
+        <CardContent className='p-0'>
+            <Table>
+            <TableHeader>
+                <TableRow>
+                <TableHead>Nome do Equipamento</TableHead>
+                <TableHead>Local</TableHead>
+                <TableHead className="w-[50px]"></TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {equipment.map((item) => (
+                <TableRow key={item.id}>
+                    <TableCell className="font-medium">{item.name}</TableCell>
+                    <TableCell>{getLocationName(item.locationId)}</TableCell>
+                    <TableCell>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <MoreHorizontal className="h-5 w-5" />
+                            </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEdit(item)}>Editar</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive">Excluir</DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </TableCell>
+                </TableRow>
+                ))}
+            </TableBody>
+            </Table>
+        </CardContent>
+      </Card>
+      <EquipmentDialog
+        isOpen={isDialogOpen}
+        setIsOpen={setIsDialogOpen}
+        equipment={selectedEquipment}
+        onSave={handleSave}
+        locations={locations}
+      />
+    </>
+  );
+}

@@ -1,0 +1,84 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page-header';
+import type { Location } from '@/lib/types';
+import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { LocationDialog } from './location-dialog';
+
+export function LocationsView({ initialLocations }: { initialLocations: Location[] }) {
+  const [locations, setLocations] = useState<Location[]>(initialLocations);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+
+  const handleNewLocation = () => {
+    setSelectedLocation(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleEditLocation = (location: Location) => {
+    setSelectedLocation(location);
+    setIsDialogOpen(true);
+  };
+  
+  const handleSave = (location: Location) => {
+     if(selectedLocation) {
+        setLocations(locations.map(l => l.id === location.id ? location : l));
+     } else {
+        setLocations([...locations, { ...location, id: `loc-${Date.now()}` }]);
+     }
+  };
+
+  return (
+    <>
+      <PageHeader title="Locais">
+        <Button onClick={handleNewLocation}>
+          <PlusCircle />
+          Novo Local
+        </Button>
+      </PageHeader>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {locations.map((location) => (
+          <Card key={location.id} className="flex flex-col">
+            <CardHeader className="p-0">
+               <Image
+                  src={location.imageUrl}
+                  alt={location.name}
+                  width={600}
+                  height={400}
+                  className="object-cover rounded-t-lg aspect-[3/2]"
+                  data-ai-hint="gym interior"
+                />
+            </CardHeader>
+            <CardContent className="p-4 flex-grow">
+              <CardTitle className="text-lg">{location.name}</CardTitle>
+            </CardContent>
+            <CardFooter className="p-4 pt-0 flex justify-end">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-5 w-5" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleEditLocation(location)}>Editar</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive">Excluir</DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+      <LocationDialog 
+        isOpen={isDialogOpen} 
+        setIsOpen={setIsDialogOpen}
+        location={selectedLocation}
+        onSave={handleSave}
+       />
+    </>
+  );
+}
