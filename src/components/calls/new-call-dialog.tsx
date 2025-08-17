@@ -41,7 +41,7 @@ type CallFormData = z.infer<typeof callSchema>;
 type NewCallDialogProps = {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
-  onSave: (callData: Omit<Call, 'id' | 'status' | 'createdAt' | 'updatedAt'> & { locationId: string }) => void;
+  onSave: (callData: Omit<Call, 'id' | 'status' | 'createdAt' | 'updatedAt'> & { locationId: string; mediaUrls: string[] }) => void;
   locations: Location[];
   equipment: Equipment[];
   users: User[];
@@ -99,7 +99,7 @@ export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment,
         <DialogHeader>
           <DialogTitle>Novo Chamado</DialogTitle>
         </DialogHeader>
-        <ScrollArea className="pr-6 -mr-6">
+        <div className="flex-1 overflow-y-auto -mr-6 pr-6">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -211,13 +211,13 @@ export function NewCallDialog({ isOpen, setIsOpen, onSave, locations, equipment,
                         )}
                         />
 
-                    <DialogFooter className="pt-4">
+                    <DialogFooter className="pt-4 sticky bottom-0 bg-background">
                         <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>
                         <Button type="submit">Abrir Chamado</Button>
                     </DialogFooter>
                 </form>
             </Form>
-        </ScrollArea>
+        </div>
       </DialogContent>
     </Dialog>
   );
