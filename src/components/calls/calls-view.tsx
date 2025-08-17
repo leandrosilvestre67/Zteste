@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useMemo } from 'react';
 import type { Call, Equipment, Location, User, CallStatus, CallPriority } from '@/lib/types';
@@ -12,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { NewCallDialog } from './new-call-dialog';
+import { CallDetailsDialog } from './call-details-dialog';
 import { saveCall } from '@/lib/db';
 
 type CallsViewProps = {
@@ -38,13 +40,25 @@ const statusVariant: Record<CallStatus, 'destructive' | 'secondary' | 'default' 
 
 export function CallsView({ initialCalls, equipment, locations, users }: CallsViewProps) {
   const [calls, setCalls] = useState(initialCalls);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isNewCallDialogOpen, setIsNewCallDialogOpen] = useState(false);
+  const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
+  const [selectedCall, setSelectedCall] = useState<Call | null>(null);
   const [filters, setFilters] = useState<{ status?: CallStatus, priority?: CallPriority }>({});
   const [sort, setSort] = useState<'date' | 'priority'>('date');
 
   const getEquipmentInfo = (equipmentId: string) => {
     return equipment.find((e) => e.id === equipmentId);
   };
+
+  const getLocationInfo = (equipmentId: string) => {
+    const eq = getEquipmentInfo(equipmentId);
+    return locations.find((l) => l.id === eq?.locationId);
+  };
+
+  const getUserInfo = (userId?: string) => {
+    if (!userId) return undefined;
+    return users.find((u) => u.id === userId);
+  }
   
   const filteredAndSortedCalls = useMemo(() => {
     let filtered = calls;
@@ -71,10 +85,15 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
     setCalls(prev => [newCall, ...prev]);
   };
 
+  const handleViewDetails = (call: Call) => {
+    setSelectedCall(call);
+    setIsDetailsDialogOpen(true);
+  }
+
   return (
     <>
       <PageHeader title="Chamados">
-        <Button onClick={() => setIsDialogOpen(true)}>
+        <Button onClick={() => setIsNewCallDialogOpen(true)}>
           <PlusCircle />
           Novo Chamado
         </Button>
@@ -147,7 +166,7 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
                           <Button variant="ghost" size="icon"><MoreHorizontal className="h-5 w-5" /></Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem>Ver Detalhes</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleViewDetails(call)}>Ver Detalhes</DropdownMenuItem>
                           <DropdownMenuItem>Editar</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -160,13 +179,21 @@ export function CallsView({ initialCalls, equipment, locations, users }: CallsVi
         </CardContent>
       </Card>
       <NewCallDialog 
-        isOpen={isDialogOpen}
-        setIsOpen={setIsDialogOpen}
+        isOpen={isNewCallDialogOpen}
+        setIsOpen={setIsNewCallDialogOpen}
         locations={locations}
         equipment={equipment}
         users={users}
         onSave={handleSave}
       />
+      <CallDetailsDialog
+        isOpen={isDetailsDialogOpen}
+        setIsOpen={setIsDetailsDialogOpen}
+        call={selectedCall}
+        equipment={selectedCall ? getEquipmentInfo(selectedCall.equipmentId) : undefined}
+        location={selectedCall ? getLocationInfo(selectedCall.equipmentId) : undefined}
+        user={selectedCall ? getUserInfo(selectedCall.responsibleId) : undefined}
+       />
     </>
   );
 }
