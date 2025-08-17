@@ -84,7 +84,7 @@ export function CallHistoryDialog({ isOpen, setIsOpen, equipment, calls, users }
                 </Table>
             </div>
         </ScrollArea>
-        <DialogFooter className="mt-4">
+        <DialogFooter className="pt-4">
           <DialogClose asChild>
             <Button type="button" variant="outline">
               Fechar
